@@ -1,0 +1,41 @@
+# =============================================================================
+# INEFFIZIENTES Dockerfile (absichtlich schlecht - nur zu Demonstrationszwecken)
+#
+# Build: docker build -f Dockerfile.inefficient -t url-shortener:inefficient .
+# Die Probleme sind unten als PROBLEM 1..7 markiert.
+# =============================================================================
+
+# PROBLEM 1: Das komplette SDK-Image (~900 MB) wird auch zur Laufzeit verwendet.
+#            Compiler, NuGet, MSBuild usw. landen im finalen Image.
+FROM mcr.microsoft.com/dotnet/sdk:10.0
+
+# PROBLEM 2: Viele einzelne RUN-Befehle -> viele Layer.
+#            Unnötige Tools werden installiert und der apt-Cache bleibt im Image.
+RUN apt-get update
+RUN apt-get install -y curl
+RUN apt-get install -y vim
+RUN apt-get install -y git
+RUN apt-get install -y wget
+
+WORKDIR /src
+
+# PROBLEM 3: Der gesamte Quellcode wird VOR dem Restore kopiert.
+#            Jede kleine Codeänderung invalidiert den Cache -> NuGet-Pakete
+#            werden bei jedem Build neu heruntergeladen.
+#            (Ohne die .dockerignore im Projekt würden hier zusätzlich bin/,
+#            obj/ und sogar .env mit Passwörtern im Image landen.)
+COPY . .
+
+RUN dotnet restore
+
+# PROBLEM 4: Debug-Build statt Release, Build-Artefakte bleiben im Image.
+RUN dotnet build
+
+ENV ASPNETCORE_URLS=http://+:8080
+EXPOSE 8080
+
+# PROBLEM 5: Container läuft als root (kein USER gesetzt).
+# PROBLEM 6: Kein HEALTHCHECK.
+# PROBLEM 7: "dotnet run" baut beim Start erneut -> langsamer Start,
+#            und es läuft ein zusätzlicher SDK-Prozess.
+CMD ["dotnet", "run", "--no-launch-profile"]
