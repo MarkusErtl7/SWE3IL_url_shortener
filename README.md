@@ -3,8 +3,6 @@
 [![Build and publish Docker image](https://github.com/MarkusErtl7/SWE3IL_url_shortener/actions/workflows/docker-publish.yml/badge.svg)](https://github.com/MarkusErtl7/SWE3IL_url_shortener/actions/workflows/docker-publish.yml)
 
 Containerisierung eines ASP.NET Core 10 URL-Shorteners (Postgres-Backend).
-Details zur Anwendung: [url-shortener_vorlage/url-shortener/README.md](url-shortener_vorlage/url-shortener/README.md)
-
 ## Abgabe
 
 | Datei | Beschreibung |
