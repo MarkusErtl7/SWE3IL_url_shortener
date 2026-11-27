@@ -5,10 +5,8 @@
 # Build: docker build -t url-shortener:optimized .
 #
 # Optimierungen:
-#  1. Multi-Stage-Build: SDK nur zum Bauen, zur Laufzeit nur die kleine
-#     ASP.NET-Runtime auf Alpine-Basis.
-#  2. Layer-Caching: Zuerst nur Projektdatei kopieren + restore, dann Quellcode.
-#     Codeänderungen lösen keinen neuen NuGet-Download aus.
+#  1. Multi-Stage-Build: SDK nur zum Bauen, zur Laufzeit nur die kleine ASP.NET-Runtime auf Alpine-Basis.
+#  2. Layer-Caching: Zuerst nur Projektdatei kopieren + restore, dann Quellcode. Codeänderungen lösen keinen neuen NuGet-Download aus.
 #  3. BuildKit-Cache-Mount für den NuGet-Cache (auch bei geänderter .csproj).
 #  4. Release-Publish, ohne AppHost -> nur die nötigen DLLs im Image.
 #  5. .dockerignore hält bin/, obj/, .env usw. aus dem Build-Context.
